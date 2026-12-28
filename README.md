@@ -1,16 +1,16 @@
-# Kingsfall
+# Veiled Armies
 
-3D medieval war chess that runs in the browser. Full chess rules, a computer opponent at three levels, two-player mode on one phone or online with a battle code, and a different kill animation for every piece.
+A 3D hidden-rank war game that runs in the browser. Hide forty carved pieces, bluff, spring traps and take the enemy Banner. Play the computer at three levels, a friend on another phone with a battle code, or share one phone.
 
 **Play:** https://quienteng.github.io/Kingsfall/
 
-Tap a piece, then a glowing square. Drag to turn the camera, pinch or scroll to zoom.
+The earlier chess game, Kingsfall, is at https://quienteng.github.io/Kingsfall/chess/
 
 To run it locally, serve this folder with any web server (for example `python3 -m http.server`) and open the address it prints.
 
 ## Credits
 
-- Sky, ground, stone, wood, castle, horse sculpt, sword and shield: [Poly Haven](https://polyhaven.com) (CC0)
-- Human body base: [MakeHuman](https://github.com/makehumancommunity/makehuman) (CC0)
+- Sky, ground, stone, wood and castle (and the chess game's horse, sword and shield): [Poly Haven](https://polyhaven.com) (CC0)
+- Human body base in the chess game: [MakeHuman](https://github.com/makehumancommunity/makehuman) (CC0)
 - Online moves: [MQTT.js](https://github.com/mqttjs/MQTT.js) (MIT) over public relays, no account needed
 - 3D engine: [three.js](https://threejs.org) (MIT)

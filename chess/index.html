@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Kingsfall</title>
+<meta name="claude:search" content="Kingsfall is a 3D medieval war chess game. Full chess rules on a stone and mud battlefield board, with armored footmen, mounted knights, bishops, siege towers, a queen and a king. Every capture plays a kill animation. Play the computer at three levels, a friend on another phone with a battle code, or a friend on one device. Similar to battle chess.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grenze+Gotisch:wght@500;700&family=Alegreya+Sans:wght@500;700&display=swap">
+<style>
+:root{color-scheme:dark;--ink:#f3e7d2;--dim:#c9b79a;--gold:#e8b45c;--blood:#a3221a;--iron:#1a1512}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}html,body{height:100%}
+body{margin:0;background:#120d0a;color:var(--ink);font:500 17px/1.4 "Alegreya Sans",system-ui,sans-serif;overflow:hidden;overscroll-behavior:none;user-select:none;-webkit-user-select:none}
+[hidden]{display:none!important}button,select{font:inherit;color:inherit;cursor:pointer}button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+h1,h2{font-family:"Grenze Gotisch",serif;font-weight:700;margin:0;line-height:1;text-wrap:balance}
+#view{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<canvas id="view" aria-label="3D battlefield chessboard"></canvas>
+<style>
+#load{position:fixed;inset:0;z-index:9;display:grid;place-content:center;justify-items:center;gap:18px;padding:24px;text-align:center;background:radial-gradient(120% 90% at 50% 100%,#6b2c12 0,#2b150c 38%,#0f0b09 75%);transition:opacity .8s}#load.gone{opacity:0;pointer-events:none}
+#load h1{font-size:clamp(56px,16vw,120px);color:var(--ink)}#track{width:min(320px,70vw);height:6px;background:#0008}#bar{height:100%;width:0;background:var(--gold)}#loadmsg{margin:0;color:var(--dim)}
+</style>
+<div id="load"><h1>Kingsfall</h1><div id="track"><div id="bar"></div></div><p id="loadmsg" role="status">Mustering the armies</p></div>
+<style>
+#title{position:fixed;inset:0;z-index:3;display:flex;flex-direction:column;justify-content:space-between;pointer-events:none;padding:max(22px,env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) max(20px,env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left));background:linear-gradient(#0a060580,transparent 30%,transparent 50%,#0a0605c4)}
+#title>*{pointer-events:auto;width:min(440px,100%)}#title h1{font-size:clamp(64px,17vw,128px);text-shadow:0 3px 26px #000a}#title header p{margin:6px 0 0;font-size:19px;color:var(--ink);text-shadow:0 1px 8px #000}
+.pick{display:grid;gap:12px}.pick p{margin:0 0 5px;text-shadow:0 1px 6px #000,0 0 3px #000}.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:3px;background:#0009;padding:3px}.seg button{min-height:46px;border:0;background:transparent;color:var(--ink)}.seg button[aria-pressed=true]{background:var(--ink);color:#1d130c;font-weight:700}
+.go{min-height:56px;border:0;background:var(--blood);color:#fff3e2;font-weight:700;font-size:20px;width:100%}.go:hover{background:#bb2c21}.plain{min-height:46px;border:1px solid #f3e7d255;background:#0008;width:100%}
+</style>
+<section id="title" hidden><header><h1>Kingsfall</h1><p>Chess, fought to the death.</p></header>
+<div class="pick"><div><p>Fight for</p><div class="seg" id="sside"><button data-v="0" aria-pressed="true">Azure</button><button data-v="1" aria-pressed="false">Crimson</button><button data-v="2" aria-pressed="false">Same phone</button></div></div>
+<div id="slvl_"><p>Enemy commander</p><div class="seg" id="slvl"><button data-v="0" aria-pressed="false">Squire</button><button data-v="1" aria-pressed="true">Captain</button><button data-v="2" aria-pressed="false">Warlord</button></div></div>
+<button class="go" id="go">Begin the battle</button><button class="plain" id="friend">Play a friend online</button><button class="plain" id="cont" hidden>Continue your last battle</button></div></section>
+<style>
+#hud{position:fixed;inset:0;z-index:2;pointer-events:none;padding:max(10px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));display:flex;flex-direction:column;justify-content:space-between}
+#top{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:start}#turn{margin:0;padding:7px 16px;background:#120c09d9;font-weight:700;white-space:nowrap}#turn::before{content:"";display:inline-block;width:11px;height:11px;margin-right:9px;transform:rotate(45deg);background:#5a86e0}#turn[data-c="1"]::before{background:#d6382b}
+.lost{font-size:21px;line-height:1.05;letter-spacing:-1px;overflow-wrap:anywhere;text-shadow:0 0 5px #000,0 0 2px #000}#l0{color:#a9c3ff}#l1{color:#ff9a8a;text-align:right}
+#acts{display:flex;gap:6px;justify-content:center}#acts button{pointer-events:auto;min-height:48px;padding:0 18px;border:0;background:#120c09d9;font-weight:700}#acts button:hover{background:#3a2517}#acts button:disabled{color:#8d7f6c}
+#say{position:fixed;left:0;right:0;top:20%;text-align:center;z-index:2;pointer-events:none;font:700 clamp(54px,13vw,104px)/1 "Grenze Gotisch",serif;color:#ffe0a6;text-shadow:0 2px 22px #000;opacity:0;transform:scale(1.12);transition:.35s}#say.on{opacity:1;transform:none}
+.card{position:fixed;z-index:4;left:50%;transform:translateX(-50%);width:min(420px,calc(100% - 24px));background:#17100ce8;padding:20px}.card h2{font-size:38px;margin-bottom:12px}
+#set{bottom:max(74px,calc(env(safe-area-inset-bottom) + 72px));max-height:calc(100% - 150px);overflow:auto}#set label{display:flex;justify-content:space-between;align-items:center;min-height:46px;gap:12px}#set input{width:24px;height:24px;accent-color:var(--gold)}#set select{min-height:44px;background:#2b1e16;border:0;padding:0 10px;font-size:16px}#set .row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}#qnote{margin:4px 0;color:var(--gold)}
+#end{bottom:max(24px,env(safe-area-inset-bottom));display:grid;gap:10px}#end h2{font-size:clamp(44px,12vw,60px);margin:0}#end p{margin:0 0 6px;color:var(--dim)}
+#promo{top:34%}#promo div{display:grid;grid-template-columns:1fr 1fr;gap:8px}#promo button{min-height:56px;border:0;background:#3a2517;font-weight:700}
+</style>
+<div id="hud" hidden><div id="top"><div class="lost" id="l0" aria-label="Azure losses"></div><p id="turn" role="status">Your move</p><div class="lost" id="l1" aria-label="Crimson losses"></div></div>
+<div id="acts"><button id="skip" hidden>Speed up</button><button id="undo">Undo</button><button id="cam">View</button><button id="menu">Menu</button></div></div>
+<div id="say" role="status"></div>
+<div class="card" id="set" hidden><h2>War council</h2><label>Battle camera on captures<input type="checkbox" id="o_cine"></label><label>Blood<input type="checkbox" id="o_blood"></label><label>Sound<input type="checkbox" id="o_sound"></label><label>Faster animations<input type="checkbox" id="o_fast"></label><label>Graphics<select id="o_q"><option value="0">Light</option><option value="1">High</option><option value="2">Ultra</option></select></label><p id="qnote" hidden>Reload the page to use the new graphics level. Your battle is saved.</p><div class="row"><button class="plain" id="new">New battle</button><button class="plain" id="close">Back to battle</button></div></div>
+<style>
+#online{bottom:max(20px,env(safe-area-inset-bottom));z-index:5;background:#17100cf5}#online>div,#online form{display:grid;gap:10px}#online p{margin:0 0 8px}#onmsg:empty{display:none}#onmsg{color:var(--gold);overflow-wrap:anywhere;margin:12px 0 0!important}
+#oncode{font:700 46px/1.1 ui-monospace,Menlo,monospace;letter-spacing:.12em;text-align:center;background:#0008;padding:12px 0 12px .12em;user-select:all;-webkit-user-select:all}#join{grid-template-columns:minmax(0,1fr) auto}#code{min-height:52px;width:100%;border:1px solid #f3e7d255;background:#0008;color:var(--ink);font:700 20px ui-monospace,Menlo,monospace;text-transform:uppercase;padding:0 12px;user-select:text;-webkit-user-select:text}#join button{width:auto;padding:0 24px}#onx{margin-top:12px}#site{display:block;margin-top:8px;color:var(--gold);overflow-wrap:anywhere}
+</style>
+<div class="card" id="online" hidden><h2>Fight a friend</h2><div id="on_pick"><button class="go" id="host">Create a battle</button><p>Or type the code your friend sent:</p><form id="join"><input id="code" aria-label="Battle code" placeholder="Code" maxlength="8" autocomplete="off" autocapitalize="characters" spellcheck="false"><button class="plain">Join</button></form></div>
+<div id="on_wait" hidden><div><p>Send this to your friend. The battle starts when they join.</p><div id="oncode"></div><button class="go" id="send" style="margin-top:10px">Send the link</button></div></div>
+<p id="onmsg" role="status"></p><a id="site" href="https://quienteng.github.io/Kingsfall/chess/" hidden>quienteng.github.io/Kingsfall/chess</a><button class="plain" id="onx">Cancel</button></div>
+<div class="card" id="promo" hidden><h2>Promote your footman</h2><div><button data-p="5">Queen</button><button data-p="2">Knight</button><button data-p="4">Siege tower</button><button data-p="3">Bishop</button></div></div>
+<div class="card" id="end" hidden><h2 id="endt">Victory</h2><p id="endp"></p><button class="go" id="again">Fight again</button><button class="plain" id="look">Look over the field</button></div>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script type="module" src="main.js"></script>
+</body></html>
