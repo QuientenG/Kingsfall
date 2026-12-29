@@ -1,8 +1,10 @@
 // Veiled Armies: rules and computer opponent. Plain script with exports, so it also runs in a worker.
-// Ranks: 10 Warlord ... 1 Assassin, 11 Trap, 0 Banner. null means "not known to this player".
+// Strength inside the code: 10 Warlord ... 1 Assassin, 11 Trap, 0 Banner. null means "not known to this player".
+// Players see num(k): 1 is the strongest (Warlord) and 10 the weakest, so the lower number wins.
+export const num=k=>11-k;
 export const NAMES=['Banner','Assassin','Rider','Sapper','Spearman','Archer','Swordsman','Captain','Knight','Champion','Warlord','Trap'];
 export const COUNT=[1,1,7,5,5,5,4,3,2,1,1,5]; // 40 pieces
-export const ABOUT=['Lose it and you lose the war. It cannot move.','Kills the Warlord if it strikes first.','Rides any distance in a straight line.','The only piece that can clear a Trap.','Holds the line.','Beats rank 4 and below.','Beats rank 5 and below.','Beats rank 6 and below.','Beats rank 7 and below.','Only the Warlord beats it.','Beats every rank. Fears Traps and the Assassin.','Destroys any attacker except a Sapper. It cannot move.'];
+export const ABOUT=['Lose it and you lose the war. It cannot move.','Kills the Warlord if it strikes first.','Rides any distance in a straight line.','The only piece that can clear a Trap.','Beats 8, 9 and 10.','Beats 7, 8, 9 and 10.','Beats 6 to 10.','Beats 5 to 10.','Beats 4 to 10.','Only the Warlord beats it.','Beats every number. Fears Traps and the Assassin.','Destroys any attacker except a Sapper. It cannot move.'];
 export const N=10,WATER=[44,45,54,55],RUIN=[42,52,47,57],SOLID=new Set([...WATER,...RUIN]);
 const WORTH=[900,14,5,11,5,7,10,15,24,38,55,8],DIRS=[1,-1,10,-10];
 const step=(s,d)=>{const t=s+d;if(t<0||t>99||SOLID.has(t))return -1;if((d===1||d===-1)&&(t/10|0)!==(s/10|0))return -1;return t};

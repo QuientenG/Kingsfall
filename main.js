@@ -5,7 +5,7 @@ import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
 import {ShaderPass} from 'three/addons/postprocessing/ShaderPass.js';
 import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
 import {load} from './assets.js';
-import {Game,arrange,think,view,fight,NAMES,ABOUT,COUNT,place} from './rules.js';
+import {Game,arrange,think,view,fight,num,NAMES,ABOUT,COUNT,place} from './rules.js';
 import {Kit,Piece} from './pieces.js';
 import {World,SQ,HALF,SUN} from './world.js';
 import {FX,Snd} from './fx.js';
@@ -37,7 +37,7 @@ function camera(dt,t){const k=1-Math.exp(-dt*5);let dy=orb.yaw-orb.cy;orb.cy+=dy
 // ---------- game state
 let A,kit,world,fx,snd=new Snd(),game=new Game(),tabs=new Map(),mode={kind:'ai',side:0,level:1},phase='title',busy=true,sel=null,opts=[],worker=null,token=0,eye=0,setups=[null,null],log=[],rev={},over=false;
 // kind: 'ai' | 'pass' (one phone) | 'net'. eye: whose secret ranks this screen may show.
-const sqPos=s=>V((s%10-4.5)*SQ,0,(4.5-(s/10|0))*SQ),foeOf=s=>s^1,yawOf=s=>s?Math.PI:0,label=k=>k===null?'Unknown':k===0||k===11?NAMES[k]:NAMES[k]+' '+k;
+const sqPos=s=>V((s%10-4.5)*SQ,0,(4.5-(s/10|0))*SQ),foeOf=s=>s^1,yawOf=s=>s?Math.PI:0,label=k=>k===null?'Unknown':k===0||k===11?NAMES[k]:NAMES[k]+' '+num(k);
 const marks=[],mTex={};
 function markers(){const mk=f=>{const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');x.translate(128,128);f(x);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t},glow=(x,b,c)=>{x.shadowBlur=b;x.shadowColor=c;x.strokeStyle=x.fillStyle=c};
   mTex.move=mk(x=>{glow(x,22,'#ffd58a');x.lineWidth=10;x.beginPath();x.arc(0,0,44,0,7);x.stroke();x.beginPath();x.arc(0,0,14,0,7);x.fill()});mTex.take=mk(x=>{glow(x,26,'#ff3b1f');x.lineWidth=12;x.strokeRect(-104,-104,208,208);for(let i=0;i<4;i++){x.rotate(Math.PI/2);x.beginPath();x.moveTo(-104,-104);x.lineTo(-50,-104);x.lineTo(-104,-50);x.fill()}});
@@ -145,7 +145,7 @@ function netUi(){$('friend').onclick=()=>{opt.sound&&snd.start();$('online').hid
 function ui(){const seg=(id,k)=>{const el=$(id);el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;for(const x of el.children)x.setAttribute('aria-pressed',x===b);k(b.dataset.v)})};let lvl=1;seg('slvl',v=>{lvl=+v});const go=(k,s)=>{opt.sound&&snd.start();snd.horn();begin(k,s,lvl)};
   $('go').onclick=()=>go('ai',0);$('same').onclick=()=>go('pass',0);const g=store.get('game',null);if(g?.m?.length){$('cont').hidden=false;$('cont').onclick=()=>{opt.sound&&snd.start();resume(g)}}
   $('shuffle').onclick=reshuffle;$('ready').onclick=ready;$('skip').onclick=()=>{Time.rush=4};let vi=0;$('cam').onclick=()=>{vi=(vi+1)%3;const b=yawOf(eye<0?0:eye),po=innerWidth<innerHeight;[[b,po?.98:.84,po?23.5:26],[b+.5,.42,13],[b,1.5,po?22:23]][vi].forEach((x,i)=>orb[['yaw','pitch','dist'][i]]=x);orb.tx=orb.tz=0};
-  const roll=()=>{const T=$('ranks');T.textContent='';const s=mode.kind==='pass'?0:mode.side;for(const k of[10,9,8,7,6,5,4,3,2,1,11,0]){const r=document.createElement('tr');const n=x=>COUNT[k]-game.lost[x].filter(y=>y===k).length;for(const v of[k&&k<11?k:'',NAMES[k],n(s),n(s^1)]){const d=document.createElement('td');d.textContent=v;r.append(d)}T.append(r)}$('hy').textContent=mode.kind==='pass'?'Jade':'Yours';$('ht').textContent=mode.kind==='pass'?'Violet':'Enemy'};
+  const roll=()=>{const T=$('ranks');T.textContent='';const s=mode.kind==='pass'?0:mode.side;for(const k of[10,9,8,7,6,5,4,3,2,1,11,0]){const r=document.createElement('tr');const n=x=>COUNT[k]-game.lost[x].filter(y=>y===k).length;for(const v of[k&&k<11?num(k):'',NAMES[k],n(s),n(s^1)]){const d=document.createElement('td');d.textContent=v;r.append(d)}T.append(r)}$('hy').textContent=mode.kind==='pass'?'Jade':'Yours';$('ht').textContent=mode.kind==='pass'?'Violet':'Enemy'};
   $('fallen').onclick=()=>{$('roll').hidden=!$('roll').hidden;$('set').hidden=true;roll()};$('rollx').onclick=()=>$('roll').hidden=true;$('how').onclick=()=>$('rules').hidden=false;$('rulesx').onclick=()=>$('rules').hidden=true;
   $('menu').onclick=()=>{$('set').hidden=!$('set').hidden;$('roll').hidden=true};$('close').onclick=()=>$('set').hidden=true;const home=()=>{leave();token++;Time.list.length=0;for(const i of['set','end','pass','hud','roll','vs'])$(i).hidden=true;$('title').hidden=false;demo()};$('new').onclick=home;$('again').onclick=()=>mode.kind==='net'?rematch():home();$('look').onclick=()=>{$('end').hidden=true};
   for(const k of['cine','sound','fast']){const c=$('o_'+k);c.checked=opt[k];c.onchange=()=>{opt[k]=c.checked;store.set('opt',opt);if(k==='sound'){snd.set(c.checked);c.checked&&snd.start()}}}snd.on=opt.sound;const q=$('o_q');q.value=opt.q;q.onchange=()=>{opt.q=+q.value;store.set('opt',opt);save();$('qnote').hidden=false}}

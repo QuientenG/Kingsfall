@@ -1,5 +1,6 @@
 // The carved pieces: a leaning gothic plaque on a stepped base, with an embossed emblem and rank on the front.
 import * as THREE from 'three';
+import {num} from './rules.js';
 export function decode(d){const raw=(s,T)=>{const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return new T(u.buffer)},g=new THREE.BufferGeometry(),q=raw(d.p,Uint16Array),p=new Float32Array(q.length),s=d.hi.map((h,i)=>(h-d.lo[i])/65535);
   for(let i=0;i<q.length;i++)p[i]=q[i]*s[i%3]+d.lo[i%3];g.setAttribute('position',new THREE.BufferAttribute(p,3));g.setAttribute('normal',new THREE.BufferAttribute(Float32Array.from(raw(d.n,Int8Array),x=>x/127),3));g.setAttribute('uv',new THREE.BufferAttribute(raw(d.uv,Float32Array),2));g.setIndex(new THREE.BufferAttribute(raw(d.ix,d.big?Uint32Array:Uint16Array),1));return g}
 const TW=384,TH=480,CO=5,RO=3; // emblem tiles: 0-11 ranks, 12 crest for the back, 13 blank front
@@ -38,7 +39,7 @@ export class Kit{
     this.paint()}
   paint(){const W=TW*CO,H=TH*RO,mk=()=>{const c=document.createElement('canvas');c.width=W;c.height=H;return c},A=mk(),x=A.getContext('2d',{willReadFrequently:true});x.fillStyle=x.strokeStyle='#fff';
     for(let k=0;k<14;k++){const c=document.createElement('canvas');c.width=TW;c.height=TH;const y=c.getContext('2d');y.fillStyle=y.strokeStyle='#fff';y.lineJoin='round';y.save();
-      if(k<12){y.translate(TW/2,k===11||k===0?262:168);y.scale(k===11||k===0?1.2:.74,k===11||k===0?1.2:.74);E[k](y);y.restore();if(k&&k<11){y.font='700 250px "Grenze Gotisch",Georgia,serif';y.textAlign='center';y.textBaseline='alphabetic';y.fillText(String(k),TW/2,450)}}
+      if(k<12){y.translate(TW/2,k===11||k===0?262:168);y.scale(k===11||k===0?1.2:.74,k===11||k===0?1.2:.74);E[k](y);y.restore();if(k&&k<11){y.font='700 250px "Grenze Gotisch",Georgia,serif';y.textAlign='center';y.textBaseline='alphabetic';y.fillText(String(num(k)),TW/2,450)}}
       else{y.translate(TW/2,262);if(k===12){for(let i=0;i<16;i++){y.save();y.rotate(i*Math.PI/8);y.beginPath();y.moveTo(0,-66);y.lineTo(9,-128-(i%2?0:22));y.lineTo(-9,-128-(i%2?0:22));y.fill();y.restore()}y.lineWidth=11;y.beginPath();y.arc(0,0,56,0,7);y.stroke();y.beginPath();y.moveTo(0,-38);y.lineTo(26,0);y.lineTo(0,38);y.lineTo(-26,0);y.fill()}y.restore()}
       y.lineWidth=5;x.drawImage(c,(k%CO)*TW,(k/CO|0)*TH)}
     const bl=mk(),b=bl.getContext('2d',{willReadFrequently:true});b.filter='blur(3px)';b.drawImage(A,0,0);let h=b.getImageData(0,0,W,H).data;const a=x.getImageData(0,0,W,H).data;
